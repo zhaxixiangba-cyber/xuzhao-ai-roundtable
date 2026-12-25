@@ -1,0 +1,99 @@
+{
+  "session_id": "demo_polite",
+  "created_at": "2026-12-25T14:44:29",
+  "topic": "我想拍一条60秒AI国风视频：开场15秒慢慢介绍中国古代四大发明的历史背景，然后用AI完全复原唐朝长安街景，结尾配金句“这就是中国人的浪漫”，顺便展示怎么10分钟一键做出电影大片。",
+  "mode": "polite",
+  "model": "deepseek-chat",
+  "r1_veto_count": 0,
+  "r1_avg_score": 4.8,
+  "final_avg_score": 4.8,
+  "final_decision": "通过（客气模式未触发对抗重构）",
+  "round1": [
+    {
+      "id": "roaster",
+      "name": "毒舌观众",
+      "tag": "3秒划走党",
+      "color": "#D95D39",
+      "avatar": "毒",
+      "verdict": "CAUTION",
+      "score": 4,
+      "sharp_quote": "前15秒讲历史，我早划走了",
+      "fatal_flaw": "开场慢讲四大发明背景，直白说教且无钩子，结尾金句加教程更像广告拼盘",
+      "fix_proposal": "把长安街景或AI复原的视觉奇观放最前3秒，历史背景压到一句旁白，教程只留最后一句钩子",
+      "usage": {
+        "prompt_tokens": 213,
+        "completion_tokens": 94,
+        "total_tokens": 307,
+        "cost_rmb": 0.000708,
+        "elapsed_sec": 1.08
+      }
+    },
+    {
+      "id": "algo",
+      "name": "算法顾问",
+      "tag": "完播与分发",
+      "color": "#38BDF8",
+      "avatar": "算",
+      "verdict": "CAUTION",
+      "score": 5,
+      "sharp_quote": "国风立意好，但前15秒在赶客。",
+      "fatal_flaw": "开场15秒慢讲历史，3秒停留钩子缺失，完播率会被前段拖垮。",
+      "fix_proposal": "把最强长安复原镜头提到0-3秒当钩子，历史背景压成一句旁白，结尾金句前留转发理由。",
+      "usage": {
+        "prompt_tokens": 214,
+        "completion_tokens": 93,
+        "total_tokens": 307,
+        "cost_rmb": 0.000707,
+        "elapsed_sec": 1.31
+      }
+    },
+    {
+      "id": "fact",
+      "name": "硬核考据",
+      "tag": "证据与合规",
+      "color": "#A78BFA",
+      "avatar": "考",
+      "verdict": "CAUTION",
+      "score": 5,
+      "sharp_quote": "创意有温度，但15秒装不下四大发明",
+      "fatal_flaw": "15秒讲完四大发明历史必成念白堆砌，AI“完全复原”长安街景亦无史料依据",
+      "fix_proposal": "建议开场只聚焦造纸或火药一项，长安街景标注为“AI想象式呈现”而非复原，避免史实争议",
+      "usage": {
+        "prompt_tokens": 208,
+        "completion_tokens": 91,
+        "total_tokens": 299,
+        "cost_rmb": 0.000689,
+        "elapsed_sec": 1.55
+      }
+    },
+    {
+      "id": "biz",
+      "name": "商业变现",
+      "tag": "标签与ROI",
+      "color": "#E5A93B",
+      "avatar": "商",
+      "verdict": "CAUTION",
+      "score": 5,
+      "sharp_quote": "国风AI很吸睛，但60秒塞四件事太贪心",
+      "fatal_flaw": "开场15秒讲四大发明会稀释“长安”标签，账号人群定位容易变杂。",
+      "fix_proposal": "砍掉四大发明铺垫，前3秒直接给长安画面钩子，变现卖点放评论区承接。",
+      "usage": {
+        "prompt_tokens": 208,
+        "completion_tokens": 86,
+        "total_tokens": 294,
+        "cost_rmb": 0.000674,
+        "elapsed_sec": 0.95
+      }
+    }
+  ],
+  "rewrite": {},
+  "round2_votes": [],
+  "billing": {
+    "prompt_tokens": 843,
+    "completion_tokens": 364,
+    "total_tokens": 1207,
+    "cost_rmb": 0.002778,
+    "elapsed_sec": 1.56,
+    "api_calls": 4
+  }
+}

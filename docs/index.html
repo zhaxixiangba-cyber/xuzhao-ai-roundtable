@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>序造 LAB · 5人 AI 毒舌圆桌会议室</title>
+<style>
+  :root {
+    --bg: #0A0C10; --panel: #121620; --card: #171C28; --border: #2B3345;
+    --text: #F4F2EC; --muted: #98A3B8; --amber: #E5A93B; --red: #D95D39;
+    --green: #38B27A; --cyan: #38BDF8; --purple: #A78BFA;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at 20% 0%, #151C2B 0%, var(--bg) 52%);
+    color: var(--text);
+    font-family: "Alibaba PuHuiTi 2.0", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    min-height: 100vh; padding: 18px 24px 24px;
+  }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 16px;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .logo-badge {
+    background: linear-gradient(135deg, var(--red), var(--amber));
+    color: #0A0C10; font-weight: 800; font-size: 13px; letter-spacing: 1px;
+    padding: 6px 11px; border-radius: 6px;
+  }
+  .brand h1 { font-size: 22px; font-weight: 700; letter-spacing: 0.5px; }
+  .brand .sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .hud-right { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+  .pill {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 7px 12px; font-size: 12.5px; font-family: "Consolas", monospace; color: var(--text);
+  }
+  .pill.amber { border-color: rgba(229,169,59,0.55); color: var(--amber); }
+  .pill.red { border-color: rgba(217,93,57,0.65); color: #FF8E6E; background: rgba(217,93,57,0.12); }
+  .pill.green { border-color: rgba(56,178,122,0.65); color: #6EE7B7; background: rgba(56,178,122,0.12); }
+  .pill.cyan { border-color: rgba(56,189,248,0.55); color: #93DDFF; background: rgba(56,189,248,0.10); }
+  select.session-select {
+    background: var(--card); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 11px; font-size: 13px; max-width: 290px; cursor: pointer;
+  }
+  .btn {
+    background: var(--amber); color: #0A0C10; border: none; border-radius: 8px;
+    padding: 9px 15px; font-weight: 700; font-size: 13.5px; cursor: pointer;
+  }
+  .btn:disabled { opacity: 0.55; cursor: wait; }
+  .btn.ghost { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+  .btn.cloud { background: linear-gradient(135deg, #38BDF8, #38B27A); color: #081018; }
+
+  .grid {
+    display: grid; grid-template-columns: 350px 1fr 470px; gap: 16px;
+    min-height: calc(100vh - 110px);
+  }
+  @media (max-width: 1220px) { .grid { grid-template-columns: 1fr; } }
+  .col {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 15px; display: flex; flex-direction: column; gap: 11px;
+  }
+  .col-title {
+    font-size: 12.5px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .topic-box {
+    background: #0D1119; border: 1px solid var(--border); border-radius: 10px;
+    padding: 11px 13px; color: var(--text); font-size: 14.5px; line-height: 1.52;
+    width: 100%; resize: vertical; min-height: 88px; font-family: inherit;
+  }
+  .mode-row { display: flex; gap: 8px; }
+  .mode-btn {
+    flex: 1; padding: 8px 9px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--card); color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer; text-align: center;
+  }
+  .mode-btn.active-adv { background: rgba(217,93,57,0.16); border-color: var(--red); color: #FFA287; }
+  .mode-btn.active-pol { background: rgba(56,189,248,0.14); border-color: var(--cyan); color: #93DDFF; }
+  .hint-line { font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+  .seats { display: flex; flex-direction: column; gap: 8px; margin-top: 2px; }
+  .seat {
+    display: flex; align-items: center; gap: 10px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px;
+  }
+  .seat.veto { border-color: var(--red); background: rgba(217,93,57,0.11); }
+  .seat.caution { border-color: var(--amber); background: rgba(229,169,59,0.09); }
+  .seat.pass { border-color: var(--green); background: rgba(56,178,122,0.10); }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 9px; display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 16px; color: #0A0C10; flex-shrink: 0;
+  }
+  .seat-meta { flex: 1; min-width: 0; }
+  .seat-name { font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .seat-tag { font-size: 11px; color: var(--muted); font-weight: 500; }
+  .seat-quote { font-size: 12px; color: #CBD5E1; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .light {
+    font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 6px;
+    font-family: "Consolas", monospace; letter-spacing: 0.5px;
+  }
+  .light.VETO { background: var(--red); color: #fff; }
+  .light.CAUTION { background: var(--amber); color: #0A0C10; }
+  .light.PASS { background: var(--green); color: #0A0C10; }
+  .light.WAIT { background: #262E3F; color: var(--muted); }
+
+  .veto-banner {
+    background: linear-gradient(90deg, rgba(217,93,57,0.24), rgba(217,93,57,0.06));
+    border: 1px solid var(--red); border-radius: 10px; padding: 10px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .veto-banner .title { color: #FF8E6E; font-weight: 800; font-size: 14.5px; }
+  .veto-banner .desc { color: #F4F2EC; font-size: 12.5px; }
+  .arena { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; flex: 1; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--border);
+    border-radius: 11px; padding: 12px 14px;
+  }
+  .card.VETO { border-left-color: var(--red); }
+  .card.CAUTION { border-left-color: var(--amber); }
+  .card.PASS { border-left-color: var(--green); }
+  .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .card-who { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14.5px; }
+  .card-score { font-family: "Consolas", monospace; font-size: 12.5px; color: var(--muted); }
+  .quote { font-size: 15.5px; font-weight: 700; color: #FFFFFF; margin-bottom: 7px; line-height: 1.4; }
+  .kv { font-size: 13px; line-height: 1.5; color: #D5DCE8; margin-top: 4px; }
+  .kv b { color: var(--amber); }
+  .kv.flaw b { color: #FF8E6E; }
+
+  .rewrite-box {
+    background: linear-gradient(180deg, rgba(56,178,122,0.12), rgba(23,28,40,0.95));
+    border: 1px solid rgba(56,178,122,0.55); border-radius: 12px; padding: 11px 14px;
+  }
+  .rewrite-title { font-size: 16px; font-weight: 800; color: #6EE7B7; margin: 4px 0 6px; line-height: 1.35; }
+  .cut-chip {
+    display: inline-block; background: rgba(217,93,57,0.16); border: 1px solid rgba(217,93,57,0.45);
+    color: #FFA287; font-size: 11.5px; padding: 2px 7px; border-radius: 5px; margin: 2px 5px 3px 0;
+    text-decoration: line-through;
+  }
+  .step-list { margin: 6px 0 0 16px; font-size: 12.5px; line-height: 1.48; color: #E2E8F0; }
+  .vote-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .vote-item { background: var(--card); border: 1px solid var(--border); border-radius: 9px; padding: 7px 10px; }
+  .vote-item .vh { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; }
+  .vote-item .vc { font-size: 11.5px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+
+  .bill-box {
+    margin-top: auto; background: #0D1119; border: 1px solid rgba(229,169,59,0.5);
+    border-radius: 11px; padding: 11px 14px;
+  }
+  .bill-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .metric { background: var(--card); border-radius: 8px; padding: 8px 10px; }
+  .metric .ml { font-size: 11px; color: var(--muted); }
+  .metric .mv { font-size: 17px; font-weight: 800; font-family: "Consolas", monospace; color: var(--amber); margin-top: 2px; }
+  .metric .mv.cyan { color: var(--cyan); }
+  .metric .mv.green { color: var(--green); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo-badge">XUZAO LAB · EP.11</div>
+      <div>
+        <h1>5 人 AI 毒舌圆桌会议室</h1>
+        <div class="sub">多智能体对抗审题台 · 强制先找致命硬伤 · 本地直跑 + GitHub 云端零服务器</div>
+      </div>
+    </div>
+    <div class="hud-right">
+      <select id="sessionSelect" class="session-select" title="切换历史圆桌记录"></select>
+      <div id="envPill" class="pill cyan">DETECTING...</div>
+      <div id="statusPill" class="pill amber">READY</div>
+      <button id="exportBtn" class="btn ghost">导出决议 Markdown</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="col">
+      <div class="col-title"><span>01 · 待审提案与模式</span><span id="sidLabel">LIVE</span></div>
+      <textarea id="topicInput" class="topic-box" placeholder="输入你的视频选题、产品想法或纠结决定..."></textarea>
+      <div class="mode-row">
+        <div id="btnAdv" class="mode-btn active-adv">严苛对抗（先找硬伤）</div>
+        <div id="btnPol" class="mode-btn">普通客气模式（对照）</div>
+      </div>
+      <button id="runBtn" class="btn">启动 5 人圆桌开火</button>
+      <div id="cloudHint" class="hint-line hidden"></div>
+
+      <div class="col-title" style="margin-top:4px;"><span>02 · 五席亮灯席位</span><span id="avgScoreLabel">均分 --</span></div>
+      <div id="seats" class="seats"></div>
+    </div>
+
+    <div class="col">
+      <div class="col-title">
+        <span>03 · 首轮交锋现场（独立亮灯）</span>
+        <span id="roundBadge" class="pill">ROUND 1</span>
+      </div>
+      <div id="vetoBanner" class="veto-banner hidden">
+        <div class="title" id="vetoTitle">VETO 红灯触发</div>
+        <div class="desc" id="vetoDesc">存在致命硬伤，已强制打回总导演重构</div>
+      </div>
+      <div id="arena" class="arena"></div>
+    </div>
+
+    <div class="col">
+      <div class="col-title"><span>04 · 总导演重构与终轮表决</span><span id="decisionTag">待拍板</span></div>
+      <div id="rewriteWrap" class="rewrite-box hidden">
+        <div style="font-size:12px;color:#6EE7B7;font-weight:700;" id="dirQuote"></div>
+        <div class="rewrite-title" id="rwTitle"></div>
+        <div id="rwCuts"></div>
+        <div class="kv" style="margin-top:6px;"><b>新 0–3 秒钩子：</b><span id="rwHook"></span></div>
+        <ol class="step-list" id="rwSteps"></ol>
+        <div class="kv" style="margin-top:8px;"><b>结尾互动：</b><span id="rwEnding"></span></div>
+      </div>
+
+      <div id="votesSection" class="hidden">
+        <div class="col-title" style="margin-bottom:6px;"><span>终轮 4 席复核投票</span><span id="finalAvgLabel"></span></div>
+        <div id="voteGrid" class="vote-grid"></div>
+      </div>
+
+      <div class="bill-box">
+        <div class="col-title"><span>真实运行账单（LIVE TELEMETRY）</span><span id="modelLabel">deepseek-chat</span></div>
+        <div class="bill-grid">
+          <div class="metric"><div class="ml">总耗时</div><div class="mv cyan" id="mTime">--</div></div>
+          <div class="metric"><div class="ml">消耗 Tokens</div><div class="mv" id="mTokens">--</div></div>
+          <div class="metric"><div class="ml">实测费用</div><div class="mv green" id="mCost">--</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const GITHUB_REPO = "zhaxixiangba-cyber/xuzhao-ai-roundtable";
+let IS_LOCAL_API = false;
+let PERSONAS = [];
+let SESSIONS = [];
+let CURRENT_MODE = "adversarial";
+let CURRENT_SESSION = null;
+
+function sessionToMarkdown(s) {
+  const rw = s.rewrite || {};
+  const b = s.billing || {};
+  const lines = [
+    `# 5人 AI 毒舌圆桌决议书 · ${s.session_id}`,
+    "",
+    `- **原始提案**：${s.topic}`,
+    `- **对抗模式**：${s.mode === "adversarial" ? "严苛对抗（强制先找硬伤）" : "普通客气对比"}`,
+    `- **最终结果**：${s.final_decision}（终轮均分 ${s.final_avg_score}/10，首轮均分 ${s.r1_avg_score}/10）`,
+    `- **真实账单**：模型 \`${s.model}\` ｜ 耗时 \`${b.elapsed_sec}s\` ｜ 总计 \`${b.total_tokens} Tokens\` ｜ 约 \`¥${Number(b.cost_rmb || 0).toFixed(4)}\``,
+    "", "## 一、首轮交锋与红灯拦截", ""
+  ];
+  (s.round1 || []).forEach(c => {
+    lines.push(`### ${c.name}（${c.tag}）— \`${c.verdict}\` · ${c.score}/10`);
+    lines.push(`> 「${c.sharp_quote}」`);
+    lines.push(`- **致命硬伤**：${c.fatal_flaw}`);
+    lines.push(`- **硬核改法**：${c.fix_proposal}`, "");
+  });
+  if (rw.new_title) {
+    lines.push("## 二、总导演大刀重构方案", "", `> 「${rw.sharp_quote || ""}」`, "");
+    lines.push(`- **新标题**：${rw.new_title}`);
+    lines.push(`- **明确砍掉**：${(rw.cuts || []).join("；")}`);
+    lines.push(`- **0–3 秒新钩子**：${rw.hook_3s || ""}`);
+    lines.push("- **落地步骤**：");
+    (rw.execution_steps || []).forEach((st, i) => lines.push(`  ${i + 1}. ${st}`));
+    lines.push(`- **结尾互动钩子**：${rw.ending_hook || ""}`, "");
+  }
+  if ((s.round2_votes || []).length) {
+    lines.push("## 三、终轮复核表决", "");
+    s.round2_votes.forEach(v => lines.push(`- **${v.name}**：\`${v.verdict}\`（${v.score}/10）— ${v.comment}`));
+  }
+  return lines.join("\n") + "\n";
+}
+
+function renderSeats(cardsMap, directorVerdict) {
+  document.getElementById("seats").innerHTML = PERSONAS.map(p => {
+    const c = cardsMap[p.id];
+    const v = p.id === "director" ? (directorVerdict || "WAIT") : (c ? c.verdict : "WAIT");
+    const cls = v === "VETO" ? "veto" : v === "CAUTION" ? "caution" : v === "PASS" ? "pass" : "";
+    const q = p.id === "director"
+      ? (directorVerdict ? "已吸收红灯，完成大刀重构" : "等待四席首轮亮灯后拍板")
+      : (c ? (c.sharp_quote || c.comment || "") : p.role);
+    const sc = c && c.score ? ` · ${c.score}分` : "";
+    return `
+      <div class="seat ${cls}">
+        <div class="avatar" style="background:${p.color}">${p.avatar}</div>
+        <div class="seat-meta">
+          <div class="seat-name">${p.name}<span class="seat-tag">${p.tag}${sc}</span></div>
+          <div class="seat-quote">${q}</div>
+        </div>
+        <div class="light ${v}">${v}</div>
+      </div>`;
+  }).join("");
+}
+
+function renderSession(s, stage = "final") {
+  CURRENT_SESSION = s;
+  document.getElementById("topicInput").value = s.topic || "";
+  document.getElementById("sidLabel").textContent = s.session_id || "LIVE";
+  document.getElementById("modelLabel").textContent = s.model || "deepseek-chat";
+  const sel = document.getElementById("sessionSelect");
+  if ([...sel.options].some(o => o.value === s.session_id)) sel.value = s.session_id;
+
+  const isAdv = s.mode !== "polite";
+  CURRENT_MODE = isAdv ? "adversarial" : "polite";
+  document.getElementById("btnAdv").className = "mode-btn" + (isAdv ? " active-adv" : "");
+  document.getElementById("btnPol").className = "mode-btn" + (!isAdv ? " active-pol" : "");
+
+  const arena = document.getElementById("arena");
+  const vetoBanner = document.getElementById("vetoBanner");
+  const rwWrap = document.getElementById("rewriteWrap");
+  const votesSec = document.getElementById("votesSection");
+
+  if (stage === "input") {
+    renderSeats({}, null);
+    arena.innerHTML = `<div class="card"><div class="quote">提案已输入，等待 5 席 AI 独立审题...</div></div>`;
+    vetoBanner.classList.add("hidden"); rwWrap.classList.add("hidden"); votesSec.classList.add("hidden");
+    return;
+  }
+
+  const r1 = s.round1 || [];
+  const cardsMap = {};
+  r1.forEach(c => { cardsMap[c.id] = c; });
+
+  arena.innerHTML = r1.map(c => `
+    <div class="card ${c.verdict}">
+      <div class="card-head">
+        <div class="card-who"><span style="color:${c.color}">●</span> ${c.name} <span class="seat-tag">${c.tag}</span></div>
+        <div><span class="card-score">${c.score}/10</span> <span class="light ${c.verdict}">${c.verdict}</span></div>
+      </div>
+      <div class="quote">「${c.sharp_quote}」</div>
+      <div class="kv flaw"><b>致命硬伤：</b>${c.fatal_flaw}</div>
+      <div class="kv"><b>硬核改法：</b>${c.fix_proposal}</div>
+    </div>`).join("");
+
+  const vetos = s.r1_veto_count || 0;
+  document.getElementById("avgScoreLabel").textContent = `首轮均分 ${s.r1_avg_score}/10`;
+  vetoBanner.style.borderColor = "";
+  document.getElementById("vetoTitle").style.color = "";
+  if (vetos > 0) {
+    vetoBanner.classList.remove("hidden");
+    document.getElementById("vetoTitle").textContent = `红灯拦截：触发 ${vetos} 票 VETO 一票否决`;
+    document.getElementById("vetoDesc").textContent = "原提案存在致命硬伤，强制打回总导演大刀重构";
+  } else if (!isAdv) {
+    vetoBanner.classList.remove("hidden");
+    vetoBanner.style.borderColor = "#38BDF8";
+    document.getElementById("vetoTitle").style.color = "#93DDFF";
+    document.getElementById("vetoTitle").textContent = "对照组现象：全员客气吹捧（0 票红灯）";
+    document.getElementById("vetoDesc").textContent = "没有对抗约束时，多智能体会集体沦为“好好先生”";
+  } else {
+    vetoBanner.classList.add("hidden");
+  }
+
+  const showRewrite = isAdv && (stage === "rewrite" || stage === "final") && s.rewrite && s.rewrite.new_title;
+  const showVotes = isAdv && stage === "final" && (s.round2_votes || []).length > 0;
+  if (showVotes) {
+    const r2Map = {};
+    s.round2_votes.forEach(v => { r2Map[v.id] = v; });
+    renderSeats(r2Map, "PASS");
+  } else {
+    renderSeats(cardsMap, showRewrite ? "PASS" : null);
+  }
+
+  if (showRewrite) {
+    rwWrap.classList.remove("hidden");
+    document.getElementById("dirQuote").textContent = `总导演拍板：「${s.rewrite.sharp_quote || ""}」`;
+    document.getElementById("rwTitle").textContent = s.rewrite.new_title || "";
+    document.getElementById("rwCuts").innerHTML = (s.rewrite.cuts || []).map(x => `<span class="cut-chip">砍掉：${x}</span>`).join("");
+    document.getElementById("rwHook").textContent = s.rewrite.hook_3s || "";
+    document.getElementById("rwSteps").innerHTML = (s.rewrite.execution_steps || []).map(x => `<li>${x}</li>`).join("");
+    document.getElementById("rwEnding").textContent = s.rewrite.ending_hook || "";
+    document.getElementById("roundBadge").textContent = showVotes ? "FINAL VOTE" : "ROUND 2 · REWRITE";
+  } else {
+    rwWrap.classList.add("hidden");
+  }
+
+  if (showVotes) {
+    votesSec.classList.remove("hidden");
+    document.getElementById("decisionTag").textContent = s.final_decision || "";
+    document.getElementById("finalAvgLabel").textContent = `终轮 ${s.r1_avg_score} → ${s.final_avg_score}/10`;
+    document.getElementById("voteGrid").innerHTML = s.round2_votes.map(v => `
+      <div class="vote-item">
+        <div class="vh"><span style="color:${v.color}">${v.name}</span><span>${v.score}分 <span class="light ${v.verdict}">${v.verdict}</span></span></div>
+        <div class="vc">${v.comment}</div>
+      </div>`).join("");
+    document.getElementById("statusPill").className = "pill green";
+    document.getElementById("statusPill").textContent = s.final_decision || "DONE";
+  } else {
+    votesSec.classList.add("hidden");
+    document.getElementById("decisionTag").textContent = isAdv ? "重构中" : "对照样本";
+    document.getElementById("statusPill").className = "pill amber";
+    document.getElementById("statusPill").textContent = s.final_decision || "READY";
+  }
+
+  const b = s.billing || {};
+  document.getElementById("mTime").textContent = b.elapsed_sec ? `${b.elapsed_sec}s` : "--";
+  document.getElementById("mTokens").textContent = b.total_tokens ? b.total_tokens.toLocaleString() : "--";
+  document.getElementById("mCost").textContent = b.cost_rmb != null ? `¥${Number(b.cost_rmb).toFixed(4)}` : "--";
+}
+
+async function fetchJson(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+}
+
+async function loadSessionById(sid, stage = "final") {
+  const url = IS_LOCAL_API ? `/api/session/${encodeURIComponent(sid)}` : `./data/${encodeURIComponent(sid)}.json`;
+  const s = await fetchJson(url);
+  if (s && s.session_id) renderSession(s, stage);
+}
+
+function populateSelector(list) {
+  SESSIONS = list || [];
+  const sel = document.getElementById("sessionSelect");
+  sel.innerHTML = SESSIONS.map(x => {
+    const tag = x.mode === "polite" ? "[对照]" : `[${x.r1_avg_score}→${x.final_avg_score}]`;
+    const shortTopic = (x.topic || "").slice(0, 18);
+    return `<option value="${x.session_id}">${x.session_id} ${tag} ${shortTopic}</option>`;
+  }).join("");
+}
+
+async function init() {
+  try {
+    const pr = await fetchJson("/api/personas");
+    IS_LOCAL_API = true;
+    PERSONAS = pr.personas || [];
+    const ls = await fetchJson("/api/sessions");
+    populateSelector(ls.sessions || []);
+    document.getElementById("envPill").className = "pill green";
+    document.getElementById("envPill").textContent = "LOCAL · LIVE API";
+  } catch {
+    IS_LOCAL_API = false;
+    const pr = await fetchJson("./data/personas.json");
+    PERSONAS = pr.personas || [];
+    const ls = await fetchJson("./data/index.json");
+    populateSelector(ls.sessions || []);
+    document.getElementById("envPill").className = "pill cyan";
+    document.getElementById("envPill").textContent = "CLOUD · GITHUB PAGES";
+    const btn = document.getElementById("runBtn");
+    btn.textContent = "提交到 GitHub 云端开会（手机可用）";
+    btn.className = "btn cloud";
+    const hint = document.getElementById("cloudHint");
+    hint.classList.remove("hidden");
+    hint.textContent = "云端模式零服务器费用：点按钮跳至 GitHub 提 Issue（仅仓库本人可触发 Actions），约 15 秒后在 Issue 自动回复决议书并同步刷新本看板。";
+  }
+
+  renderSeats({}, null);
+  const params = new URLSearchParams(location.search);
+  const sid = params.get("session") || (SESSIONS[0] && SESSIONS[0].session_id);
+  const stage = params.get("stage") || "final";
+  if (sid) await loadSessionById(sid, stage);
+}
+
+document.getElementById("sessionSelect").onchange = (e) => {
+  if (e.target.value) loadSessionById(e.target.value, "final");
+};
+document.getElementById("btnAdv").onclick = () => {
+  CURRENT_MODE = "adversarial";
+  document.getElementById("btnAdv").className = "mode-btn active-adv";
+  document.getElementById("btnPol").className = "mode-btn";
+};
+document.getElementById("btnPol").onclick = () => {
+  CURRENT_MODE = "polite";
+  document.getElementById("btnPol").className = "mode-btn active-pol";
+  document.getElementById("btnAdv").className = "mode-btn";
+};
+document.getElementById("runBtn").onclick = async () => {
+  const topic = document.getElementById("topicInput").value.trim();
+  if (!topic) return;
+  if (!IS_LOCAL_API) {
+    const prefix = CURRENT_MODE === "polite" ? "[客气] " : "";
+    const title = encodeURIComponent(prefix + topic.slice(0, 72));
+    const body = encodeURIComponent(topic);
+    window.open(`https://github.com/${GITHUB_REPO}/issues/new?title=${title}&body=${body}`, "_blank");
+    return;
+  }
+  const btn = document.getElementById("runBtn");
+  btn.disabled = true;
+  document.getElementById("statusPill").textContent = "5 席 AI 交锋中...";
+  try {
+    const res = await fetch("/api/debate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ topic, mode: CURRENT_MODE }),
+    }).then(r => r.json());
+    if (res.session_id) {
+      const ls = await fetchJson("/api/sessions");
+      populateSelector(ls.sessions || []);
+      renderSession(res, "final");
+    }
+  } finally {
+    btn.disabled = false;
+  }
+};
+document.getElementById("exportBtn").onclick = () => {
+  if (!CURRENT_SESSION) return;
+  const md = sessionToMarkdown(CURRENT_SESSION);
+  const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${CURRENT_SESSION.session_id}_决议书.md`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+init();
+</script>
+</body>
+</html>

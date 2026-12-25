@@ -1,0 +1,121 @@
+name: 5-AI Adversarial Roundtable (Cloud)
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "待审提案（选题、产品方案或纠结决定）"
+        required: true
+        type: string
+      mode:
+        description: "评审模式"
+        required: false
+        default: "adversarial"
+        type: choice
+        options:
+          - adversarial
+          - polite
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  run-roundtable:
+    # 安全防刷：公开仓库仅允许仓库本人触发云端 API 调用
+    if: github.event_name == 'workflow_dispatch' || github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run 5-AI Roundtable Debate
+        id: debate
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL }}
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TOPIC: ${{ inputs.topic }}
+          INPUT_MODE: ${{ inputs.mode }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          python - <<'PY'
+          import json, os, re
+          from datetime import datetime, timedelta, timezone
+          from pathlib import Path
+          from roundtable_engine import run_debate
+
+          ev = os.environ.get("EVENT_NAME", "")
+          if ev == "issues":
+              title = (os.environ.get("ISSUE_TITLE") or "").strip()
+              body = (os.environ.get("ISSUE_BODY") or "").strip()
+              mode = "polite" if title.startswith("[客气]") else "adversarial"
+              clean_title = re.sub(r"^\[客气\]\s*", "", title)
+              topic = body if len(body) >= len(clean_title) and body else clean_title
+              if body and clean_title and clean_title not in body:
+                  topic = f"{clean_title}\n{body}"
+          else:
+              topic = (os.environ.get("INPUT_TOPIC") or "").strip()
+              mode = os.environ.get("INPUT_MODE") or "adversarial"
+
+          if not topic:
+              raise SystemExit("Empty topic")
+
+          cn_now = datetime.now(timezone(timedelta(hours=8)))
+          sid = cn_now.strftime("%Y%m%d_%H%M%S")
+          if ev == "issues" and os.environ.get("ISSUE_NUMBER"):
+              sid = f"issue{os.environ['ISSUE_NUMBER']}_{sid}"
+
+          session = run_debate(topic, mode=mode, session_id=sid)
+          md_path = session["files"]["markdown"]
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"session_id={sid}\n")
+              fh.write(f"md_path={md_path}\n")
+              fh.write(f"decision={session['final_decision']}\n")
+          print(json.dumps({
+              "session_id": sid,
+              "final_decision": session["final_decision"],
+              "billing": session["billing"],
+          }, ensure_ascii=False, indent=2))
+          PY
+
+      - name: Commit resolution and update GitHub Pages data
+        run: |
+          git config user.name "xuzhao-ai-roundtable[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/sessions/ docs/data/ output/
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(roundtable): session ${{ steps.debate.outputs.session_id }}"
+          git push
+
+      - name: Reply full resolution to Issue
+        if: github.event_name == 'issues'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          SID: ${{ steps.debate.outputs.session_id }}
+          MD_PATH: ${{ steps.debate.outputs.md_path }}
+          REPO: ${{ github.repository }}
+        run: |
+          OWNER="${REPO%%/*}"
+          NAME="${REPO##*/}"
+          PAGES_URL="https://${OWNER}.github.io/${NAME}/?session=${SID}"
+          {
+            echo "在线可视化看板：${PAGES_URL}"
+            echo ""
+            cat "${MD_PATH}"
+          } > /tmp/issue_reply.md
+          gh issue comment "${ISSUE_NUMBER}" --body-file /tmp/issue_reply.md
