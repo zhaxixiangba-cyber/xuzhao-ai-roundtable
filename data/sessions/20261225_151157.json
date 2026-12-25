@@ -1,0 +1,189 @@
+{
+  "session_id": "20261225_151157",
+  "created_at": "2026-12-25T07:12:04",
+  "topic": "我想做一条45秒短视频：带观众走进北宋汴京虹桥集市，用AI生成第一视角逛街，结尾问观众下一幅画想去哪。",
+  "mode": "adversarial",
+  "model": "deepseek-chat",
+  "r1_veto_count": 2,
+  "r1_avg_score": 3.8,
+  "final_avg_score": 8.0,
+  "final_decision": "高票通过（5/5 绿灯），可直接立项开拍",
+  "round1": [
+    {
+      "id": "roaster",
+      "name": "毒舌观众",
+      "tag": "3秒划走党",
+      "color": "#D95D39",
+      "avatar": "毒",
+      "verdict": "VETO",
+      "score": 2,
+      "sharp_quote": "一上来就说要逛街，我凭啥不划走？",
+      "fatal_flaw": "前3秒只有设定没有冲突：AI逛街、第一视角都是空话，没有画面钩子、悬念或冲突，观众一秒就划走。",
+      "fix_proposal": "开头0.5秒先上强画面：虹桥上一头驴受惊冲向人群，人物被撞飞；再倒回第一视角，把冲突放在最前面。",
+      "usage": {
+        "prompt_tokens": 263,
+        "completion_tokens": 110,
+        "total_tokens": 373,
+        "cost_rmb": 0.000856,
+        "elapsed_sec": 1.78
+      }
+    },
+    {
+      "id": "algo",
+      "name": "算法顾问",
+      "tag": "完播与分发",
+      "color": "#38BDF8",
+      "avatar": "算",
+      "verdict": "VETO",
+      "score": 4,
+      "sharp_quote": "45秒无钩子，前3秒像风景壁纸，观众划走",
+      "fatal_flaw": "第一视角逛街缺冲突与信息密度，前3秒无悬念钩子，中段无节奏点，结尾提问与内容无绑定，转发诱因为零",
+      "fix_proposal": "0-3秒用'虹桥要塌了'的险情特写开场；每8秒一个摊贩怪事卡点；结尾二选一投票，绑定画面细节引导评论",
+      "usage": {
+        "prompt_tokens": 251,
+        "completion_tokens": 120,
+        "total_tokens": 371,
+        "cost_rmb": 0.000862,
+        "elapsed_sec": 1.85
+      }
+    },
+    {
+      "id": "fact",
+      "name": "硬核考据",
+      "tag": "证据与合规",
+      "color": "#A78BFA",
+      "avatar": "考",
+      "verdict": "CAUTION",
+      "score": 4,
+      "sharp_quote": "虹桥不是市集，AI第一视角更不是逛街",
+      "fatal_flaw": "《清明上河图》虹桥段是桥面争道与漕船险情，非“逛街市集”；AI生成第一视角易篡改服饰建筑与人群结构，属史实失真风险。",
+      "fix_proposal": "锁定虹桥段原画考据（桥面摊贩、漕船桅杆遇险），标注AI为示意并加“非复原”字幕，逐镜对照原画截图做事实校对。",
+      "usage": {
+        "prompt_tokens": 248,
+        "completion_tokens": 128,
+        "total_tokens": 376,
+        "cost_rmb": 0.00088,
+        "elapsed_sec": 2.04
+      }
+    },
+    {
+      "id": "biz",
+      "name": "商业变现",
+      "tag": "标签与ROI",
+      "color": "#E5A93B",
+      "avatar": "商",
+      "verdict": "CAUTION",
+      "score": 5,
+      "sharp_quote": "AI古风街景是流量黑洞，不是变现资产",
+      "fatal_flaw": "45秒第一视角古风街景把账号标签锁死在“AI古风观光”，无真人无口播，粉丝难沉淀，结尾泛问无法接单",
+      "fix_proposal": "砍到30秒，只做1个可复用场景，固定片头人设+结尾挂具体地名投票，引导评论区选下一站，先把标签和互动做纯",
+      "usage": {
+        "prompt_tokens": 244,
+        "completion_tokens": 111,
+        "total_tokens": 355,
+        "cost_rmb": 0.000821,
+        "elapsed_sec": 1.33
+      }
+    }
+  ],
+  "rewrite": {
+    "sharp_quote": "砍掉空逛街和泛提问，用虹桥险情开场，30秒讲完一个真场景。",
+    "cuts": [
+      "砍掉“AI第一视角逛街”的空设定：前3秒没有冲突，观众一秒划走",
+      "砍掉45秒泛问“下一幅画去哪”：结尾与内容无绑定，无法沉淀标签与评论"
+    ],
+    "new_title": "30秒冲进《清明上河图》虹桥险情：船要撞桥了",
+    "hook_3s": "首帧：漕船桅杆直冲虹桥桥面，人群尖叫四散；台词：“船要撞桥了！桥面摊贩还在抢道——”",
+    "execution_steps": [
+      "0-3秒用漕船桅杆险情特写开场，字幕标注“AI示意·非复原”，逐镜对照原画虹桥段截图校对",
+      "3-18秒每5秒一个卡点：桥面争道、摊贩收摊、船工撑篙，只保留虹桥一个可复用场景",
+      "18-30秒收束到原画细节：桅杆放倒瞬间人群反应，片尾固定人设口播“下一站你选”并挂二选一地名投票"
+    ],
+    "ending_hook": "评论区投票：下一站去汴京码头还是城门？选码头扣1，选城门扣2。",
+    "usage": {
+      "prompt_tokens": 677,
+      "completion_tokens": 292,
+      "total_tokens": 969,
+      "cost_rmb": 0.00223,
+      "elapsed_sec": 3.5
+    }
+  },
+  "round2_votes": [
+    {
+      "id": "roaster",
+      "name": "毒舌观众",
+      "tag": "3秒划走党",
+      "color": "#D95D39",
+      "avatar": "毒",
+      "verdict": "PASS",
+      "score": 8,
+      "comment": "首帧撞桥险情+尖叫抢道，3秒钩子成立；结尾二选一投票绑定内容，硬伤已解。",
+      "usage": {
+        "prompt_tokens": 466,
+        "completion_tokens": 44,
+        "total_tokens": 510,
+        "cost_rmb": 0.001064,
+        "elapsed_sec": 0.9
+      }
+    },
+    {
+      "id": "algo",
+      "name": "算法顾问",
+      "tag": "完播与分发",
+      "color": "#38BDF8",
+      "avatar": "算",
+      "verdict": "PASS",
+      "score": 8,
+      "comment": "前3秒险情钩子成立，5秒卡点补足节奏，结尾二选一投票与内容强绑定，硬伤已解。",
+      "usage": {
+        "prompt_tokens": 466,
+        "completion_tokens": 46,
+        "total_tokens": 512,
+        "cost_rmb": 0.00107,
+        "elapsed_sec": 0.88
+      }
+    },
+    {
+      "id": "fact",
+      "name": "硬核考据",
+      "tag": "证据与合规",
+      "color": "#A78BFA",
+      "avatar": "考",
+      "verdict": "PASS",
+      "score": 8,
+      "comment": "已纠正虹桥段史实定性，加AI示意标注与逐镜校对，硬伤基本解决",
+      "usage": {
+        "prompt_tokens": 476,
+        "completion_tokens": 36,
+        "total_tokens": 512,
+        "cost_rmb": 0.00106,
+        "elapsed_sec": 0.85
+      }
+    },
+    {
+      "id": "biz",
+      "name": "商业变现",
+      "tag": "标签与ROI",
+      "color": "#E5A93B",
+      "avatar": "商",
+      "verdict": "PASS",
+      "score": 8,
+      "comment": "冲突钩子+单场景+固定口播投票，标签与转化路径已闭环，硬伤解决",
+      "usage": {
+        "prompt_tokens": 466,
+        "completion_tokens": 36,
+        "total_tokens": 502,
+        "cost_rmb": 0.00104,
+        "elapsed_sec": 0.91
+      }
+    }
+  ],
+  "billing": {
+    "prompt_tokens": 3557,
+    "completion_tokens": 923,
+    "total_tokens": 4480,
+    "cost_rmb": 0.009883,
+    "elapsed_sec": 6.48,
+    "api_calls": 9
+  }
+}

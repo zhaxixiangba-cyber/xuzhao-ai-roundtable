@@ -35,6 +35,24 @@
         "elapsed_sec": 4.84,
         "api_calls": 9
       }
+    },
+    {
+      "session_id": "20261225_151157",
+      "created_at": "2026-12-25T07:12:04",
+      "topic": "我想做一条45秒短视频：带观众走进北宋汴京虹桥集市，用AI生成第一视角逛街，结尾问观众下一幅画想去哪。",
+      "mode": "adversarial",
+      "r1_veto_count": 2,
+      "r1_avg_score": 3.8,
+      "final_avg_score": 8.0,
+      "final_decision": "高票通过（5/5 绿灯），可直接立项开拍",
+      "billing": {
+        "prompt_tokens": 3557,
+        "completion_tokens": 923,
+        "total_tokens": 4480,
+        "cost_rmb": 0.009883,
+        "elapsed_sec": 6.48,
+        "api_calls": 9
+      }
     }
   ]
 }
