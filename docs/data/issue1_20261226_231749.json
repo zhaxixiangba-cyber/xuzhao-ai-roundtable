@@ -1,0 +1,189 @@
+{
+  "session_id": "issue1_20261226_231749",
+  "created_at": "2026-12-26T15:17:53",
+  "topic": "题材大类 / 风格：温情记忆与时空情绪（暗黑极简建筑光影 × 岁末跨年时间可视化）\n一句话体验：漆黑空间里亮起整整齐齐 4,160 块暖琥珀色磨砂光砖（按 80 年 × 52 周换算）；随冷静克制的旁白，代表童年、睡眠、通勤、加班与刷手机的方格成片熄灭化作冷灰冰砖，最后镜头俯冲进仅剩给家人与自己热爱的寥寥几排暖光，在 2026 年底敲响跨年余韵。\n灵感编号 / 依据：库外原创拓展（踩准 12 月底跨年时间节点，呼应 #100 跨年时空情绪与仪式感）。\n首帧钩子与视觉峰值：\n首帧钩子：广角俯拍 4,160 块微光方阵齐刷刷点亮，第 2 秒第一行文字浮现「如果你能活到 80 岁，一生就是这 4160 块砖」，随即前三分之一瞬间如多米诺骨牌熄灭，冲击力拉满。\n视觉峰值：镜头贴地掠过浩瀚暗灰冰砖海洋，骤然抬升定格在角落里一小簇仍在呼吸闪烁的暖金光砖，屏幕打出日期 2026 → 2027，留白两秒接互动问题。\n落地管线要点：100% 纯代码渲染——Three.js InstancedMesh 精确控制 4,160 块带圆角倒角与磨砂玻璃质感的 3D 光砖，自定义着色器驱动波浪式熄灭、微弱辉光与浅景深推进；声音以柔和钢琴单音 + 方块熄灭的清脆木/玻璃落键拟音铺底，配克制平实人声（同步可出纯字幕无旁白版）。\n连载互动结尾句：「2026 年即将划掉 52 块砖，2027 年，你最想把哪一块留给谁、或哪件事？」",
+  "mode": "adversarial",
+  "model": "deepseek-chat",
+  "r1_veto_count": 0,
+  "r1_avg_score": 5.5,
+  "final_avg_score": 6.8,
+  "final_decision": "有条件通过（3/5 绿灯），按黄灯提示微调",
+  "round1": [
+    {
+      "id": "roaster",
+      "name": "毒舌观众",
+      "tag": "3秒划走党",
+      "color": "#D95D39",
+      "avatar": "毒",
+      "verdict": "CAUTION",
+      "score": 6,
+      "sharp_quote": "4160块砖亮起来像屏保，旁白一开口我就划走",
+      "fatal_flaw": "前3秒只有方阵点亮+一句说教文案，没有冲突没有悬念，像企业年会开场PPT，普通观众第2秒就划走。",
+      "fix_proposal": "首帧直接黑屏只亮1块砖，第1秒字幕「这块已经没了」，再拉远揭示4160块方阵，先给痛感再给规模。",
+      "usage": {
+        "prompt_tokens": 646,
+        "completion_tokens": 115,
+        "total_tokens": 761,
+        "cost_rmb": 0.001637,
+        "elapsed_sec": 1.24
+      }
+    },
+    {
+      "id": "algo",
+      "name": "算法顾问",
+      "tag": "完播与分发",
+      "color": "#38BDF8",
+      "avatar": "算",
+      "verdict": "CAUTION",
+      "score": 5,
+      "sharp_quote": "4160块砖铺满屏幕，观众第3秒就开始划走",
+      "fatal_flaw": "首屏铺满4160块砖，信息密度高而情绪低，观众3秒内找不到可看焦点，完播从开头就崩。",
+      "fix_proposal": "开场只点亮1块砖，特写它并打上“这是你活到80岁的第一周”，第3秒再拉远揭示4160块，先给参照物再给规模。",
+      "usage": {
+        "prompt_tokens": 634,
+        "completion_tokens": 116,
+        "total_tokens": 750,
+        "cost_rmb": 0.001616,
+        "elapsed_sec": 1.38
+      }
+    },
+    {
+      "id": "fact",
+      "name": "硬核考据",
+      "tag": "证据与合规",
+      "color": "#A78BFA",
+      "avatar": "考",
+      "verdict": "CAUTION",
+      "score": 6,
+      "sharp_quote": "4160块砖是算错的，别拿假数字骗情绪",
+      "fatal_flaw": "80年×52周=4,160，但该数漏掉闰年多出的周，且“童年、睡眠、通勤、加班、刷手机”的熄灭比例无任何数据来源，属虚构可视化",
+      "fix_proposal": "改口径为“80年×52周≈4160”，并标注为示意；熄灭比例改用公开时间利用调查或明确写“虚构示意”，避免伪装精确",
+      "usage": {
+        "prompt_tokens": 631,
+        "completion_tokens": 122,
+        "total_tokens": 753,
+        "cost_rmb": 0.001628,
+        "elapsed_sec": 1.45
+      }
+    },
+    {
+      "id": "biz",
+      "name": "商业变现",
+      "tag": "标签与ROI",
+      "color": "#E5A93B",
+      "avatar": "商",
+      "verdict": "CAUTION",
+      "score": 5,
+      "sharp_quote": "没有账号基础，4160块砖换不来一个粉丝。",
+      "fatal_flaw": "纯代码3D大场面制作成本极高，但账号无标签积累，跨年一次性情绪内容难沉淀粉丝，后续接单或转化几乎为零，ROI严重倒挂。",
+      "fix_proposal": "砍掉4160块精细模型，改为单色方块阵列加后期调色，省下的预算做3条15秒竖版切片，提前30天铺账号标签养粉。",
+      "usage": {
+        "prompt_tokens": 627,
+        "completion_tokens": 118,
+        "total_tokens": 745,
+        "cost_rmb": 0.001608,
+        "elapsed_sec": 1.42
+      }
+    }
+  ],
+  "rewrite": {
+    "sharp_quote": "砍掉假精确和屏保开场，先给痛感再给规模，用示意数据换真实共鸣。",
+    "cuts": [
+      "砍掉4160块砖铺满首屏的屏保式开场，改为黑屏特写1块砖制造痛感与悬念。",
+      "砍掉无数据来源的熄灭比例与精确闰年计算，改为公开数据示意并标注虚构，避免虚假承诺。"
+    ],
+    "new_title": "80年4160块砖：先熄灭一块，再看见一生",
+    "hook_3s": "黑屏中一块暖光砖亮起，字幕：『这块，已经没了。』第2秒拉远，4160块砖阵浮现，冷灰开始蔓延。",
+    "execution_steps": [
+      "首帧黑屏特写1块砖亮起，字幕『这块，已经没了』，第2秒拉远揭示4160块砖阵，用单色方块阵列加后期调色降低渲染成本。",
+      "旁白改用公开时间利用调查数据标注示意，熄灭比例标注『虚构示意』，避免伪装精确。",
+      "同步产出3条15秒竖版切片，提前30天铺账号标签养粉，结尾引导评论区互动。"
+    ],
+    "ending_hook": "2027年，你最想把哪一块砖留给谁、或哪件事？评论区写下你的答案。",
+    "usage": {
+      "prompt_tokens": 1063,
+      "completion_tokens": 310,
+      "total_tokens": 1373,
+      "cost_rmb": 0.003056,
+      "elapsed_sec": 1.88
+    }
+  },
+  "round2_votes": [
+    {
+      "id": "roaster",
+      "name": "毒舌观众",
+      "tag": "3秒划走党",
+      "color": "#D95D39",
+      "avatar": "毒",
+      "verdict": "PASS",
+      "score": 8,
+      "comment": "黑屏单砖「这块已经没了」两秒内制造痛感与悬念，硬伤已解；数据标注虚构也更诚实。",
+      "usage": {
+        "prompt_tokens": 834,
+        "completion_tokens": 43,
+        "total_tokens": 877,
+        "cost_rmb": 0.001797,
+        "elapsed_sec": 0.7
+      }
+    },
+    {
+      "id": "algo",
+      "name": "算法顾问",
+      "tag": "完播与分发",
+      "color": "#38BDF8",
+      "avatar": "算",
+      "verdict": "PASS",
+      "score": 8,
+      "comment": "黑屏单砖特写加悬念字幕，3秒焦点明确，硬伤已解，可亮灯。",
+      "usage": {
+        "prompt_tokens": 831,
+        "completion_tokens": 38,
+        "total_tokens": 869,
+        "cost_rmb": 0.001776,
+        "elapsed_sec": 0.69
+      }
+    },
+    {
+      "id": "fact",
+      "name": "硬核考据",
+      "tag": "证据与合规",
+      "color": "#A78BFA",
+      "avatar": "考",
+      "verdict": "CAUTION",
+      "score": 6,
+      "comment": "已标注虚构与示意，但4160块仍与80年×52周口径矛盾，未改数字，硬伤未除。",
+      "usage": {
+        "prompt_tokens": 846,
+        "completion_tokens": 43,
+        "total_tokens": 889,
+        "cost_rmb": 0.001821,
+        "elapsed_sec": 1.04
+      }
+    },
+    {
+      "id": "biz",
+      "name": "商业变现",
+      "tag": "标签与ROI",
+      "color": "#E5A93B",
+      "avatar": "商",
+      "verdict": "CAUTION",
+      "score": 5,
+      "comment": "切片养粉、标注虚构有改善，但纯代码3D成本与无标签变现硬伤未解，ROI仍倒挂",
+      "usage": {
+        "prompt_tokens": 838,
+        "completion_tokens": 43,
+        "total_tokens": 881,
+        "cost_rmb": 0.001805,
+        "elapsed_sec": 0.71
+      }
+    }
+  ],
+  "billing": {
+    "prompt_tokens": 6950,
+    "completion_tokens": 948,
+    "total_tokens": 7898,
+    "cost_rmb": 0.016744,
+    "elapsed_sec": 4.4,
+    "api_calls": 9
+  }
+}
